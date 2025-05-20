@@ -30,6 +30,14 @@ async function run() {
     const database = client.db("growGo");
     const plantCollection = database.collection("plant")
 
+
+    app.post("/add-plant", async(req, res)=>{
+      const data = req.body;
+      const result = await plantCollection.insertOne(data);
+      res.send(result);
+    })
+
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
