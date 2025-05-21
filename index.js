@@ -9,6 +9,9 @@ app.use(cors());
 app.use(express.json());
 
 
+app.get('/', (req, res)=>{
+  res.send("Server running")
+})
 
 
 const uri = `mongodb+srv://${process.env.DB_USER_NAME}:${process.env.DB_PASS}@cluster0.icv8kkq.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
@@ -29,6 +32,12 @@ async function run() {
 
     const database = client.db("growGo");
     const plantCollection = database.collection("plant")
+
+    // get 6 data for New plant section
+    app.get('/new-plant', async(req,res)=>{
+      const result = await plantCollection.find().limit(6).toArray();
+      res.send(result)
+    })
 
 
     app.post("/add-plant", async(req, res)=>{
