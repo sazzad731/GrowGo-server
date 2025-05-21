@@ -31,45 +31,48 @@ async function run() {
     await client.connect();
 
     const database = client.db("growGo");
-    const plantCollection = database.collection("plant")
+    const plantCollection = database.collection("plant");
 
     // get 6 data for New plant section
-    app.get('/new-plant', async(req,res)=>{
+    app.get("/new-plant", async (req, res) => {
       const result = await plantCollection.find().limit(6).toArray();
-      res.send(result)
-    })
+      res.send(result);
+    });
 
     // get all plants
-    app.get("/all-plants", async(req, res)=>{
+    app.get("/all-plants", async (req, res) => {
       const { sortParams } = req.query;
-      let sortField = {}
-      if(sortParams !== undefined){
+      let sortField = {};
+      if (sortParams !== undefined) {
         sortField = { [sortParams]: 1 };
       }
-      const result = await plantCollection
-        .find()
-        .sort(sortField)
-        .toArray();
-      res.send(result)
-    })
+      const result = await plantCollection.find().sort(sortField).toArray();
+      res.send(result);
+    });
 
     // get single plant
-    app.get("/plant-detail/:id", async(req, res)=>{
+    app.get("/plant-detail/:id", async (req, res) => {
       const { id } = req.params;
-      const query = { _id: new ObjectId(id) }
+      const query = { _id: new ObjectId(id) };
       const result = await plantCollection.findOne(query);
       res.send(result);
-    })
+    });
 
+    //get all plants added by the logged-in user.
+    app.get("/my-plants/:email", async(req, res)=>{
+      const { email } = req.params;
+      const query = { userEmail: email };
+      const result = await plantCollection.find(query).toArray();
+      res.send(result);
+    });
 
-    app.post("/add-plant", async(req, res)=>{
+    app.post("/add-plant", async (req, res) => {
       const data = req.body;
       data.nextWatering = new Date(data.nextWatering);
       data.lastWatered = new Date(data.lastWatered);
       const result = await plantCollection.insertOne(data);
       res.send(result);
-    })
-
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
