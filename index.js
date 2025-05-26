@@ -74,6 +74,22 @@ async function run() {
       res.send(result);
     });
 
+    // Update a Plant
+    app.put("/update-plant/:id", async(req, res)=>{
+      const { id } = req.params;
+      const filter = { _id: new ObjectId(id) };
+      const data = req.body;
+      data.nextWatering = new Date(data.nextWatering);
+      data.lastWatered = new Date(data.lastWatered);
+      const updatedDoc = {
+        $set: {
+          ...data
+        }
+      }
+      const result = await plantCollection.updateOne(filter, updatedDoc);
+      res.send(result);
+    })
+
     // Delete a plant
     app.delete("/delete-plant/:id", async(req, res)=>{
       const { id } = req.params;
